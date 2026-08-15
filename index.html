@@ -920,6 +920,145 @@ body::before{
 .bt-btn i{font-size:17px;}
 .bt-btn.active{color:var(--pink);}
 
+
+/* ============ BOTTOM MUSIC BAR ============ */
+.music-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  bottom: 62px; /* sits above bottom-tabbar */
+  left: 0;
+  right: 0;
+  z-index: 19;
+  background: var(--paper);
+  border-top: 2px dashed var(--line);
+  padding: 8px 16px;
+  gap: 12px;
+  box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+  transition: transform .3s ease, opacity .3s ease;
+}
+.music-bar.hidden-bar {
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+}
+.music-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.music-album-art {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--pink-mid), var(--pink));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow);
+}
+[data-theme="dark"] .music-album-art { box-shadow: var(--glow); }
+.music-track {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.music-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-artist {
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.music-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--paper-alt);
+  color: var(--ink);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.music-btn:hover {
+  background: var(--pink-soft);
+  border-color: var(--pink-mid);
+  color: var(--pink);
+  transform: scale(1.08);
+}
+.music-btn.active-play {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+}
+.music-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.music-volume-slider {
+  width: 90px;
+  accent-color: var(--pink);
+  cursor: pointer;
+}
+
+/* On mobile, music bar sits above tab bar */
+@media(max-width:880px){
+  .music-bar { bottom: 58px; padding: 6px 10px; }
+  .music-volume-slider { width: 70px; }
+  .music-title { font-size: 12px; }
+}
+body.force-mobile .music-bar { bottom: 58px; }
+
+/* ============ MUSIC VISUALIZER BARS ============ */
+.music-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+  margin-left: 6px;
+}
+.music-visualizer .v-bar {
+  width: 3px;
+  background: var(--pink);
+  border-radius: 2px;
+  animation: vBarBounce 0.6s ease-in-out infinite alternate;
+}
+.music-visualizer .v-bar:nth-child(2) { animation-delay: 0.1s; height: 60%; }
+.music-visualizer .v-bar:nth-child(3) { animation-delay: 0.2s; height: 40%; }
+.music-visualizer .v-bar:nth-child(4) { animation-delay: 0.15s; height: 80%; }
+.music-visualizer .v-bar:nth-child(5) { animation-delay: 0.25s; height: 50%; }
+.music-bar:not(.playing) .music-visualizer .v-bar {
+  animation: none;
+  height: 20%;
+  opacity: 0.3;
+}
+@keyframes vBarBounce {
+  from { height: 20%; opacity: 0.5; }
+  to   { height: 100%; opacity: 1; }
+}
+
 /* ============ RESPONSIVE ============ */
 @media(max-width:880px){
   body { flex-direction: column !important; }
@@ -1546,14 +1685,7 @@ body.force-mobile .timer-page-grid { grid-template-columns: 1fr !important; widt
       <button class="btn btn-primary circle-btn" id="add-note-btn" title="Add Sticky Note"><i class="fa-solid fa-plus"></i></button>
     </div>
     <div class="sticky-notes-board" id="sticky-board">
-    <p class="notes-empty" id="notes-empty">
-  No notes yet — click + to stick one on the board 📌<br><br>
-  <strong>Make today count! Use this board to stick:</strong><br>
-  💡 A daily motivational quote<br>
-  🎯 Your top tasks and goals for today<br>
-  📌 Quick temporary reminders<br><br>
-  <em>⚠️ Note: Notes are for quick reference and will not be saved permanently.</em>
-</p>
+      <p class="notes-empty" id="notes-empty">No notes yet — click + to stick one on the board 📌</p>
     </div>
   
   </section>
@@ -1781,6 +1913,14 @@ body.force-mobile .timer-page-grid { grid-template-columns: 1fr !important; widt
         <div><h4>Automated Backup Sync</h4><p>Periodically send app state to your backup repository</p></div>
         <label class="switch"><input type="checkbox"><span class="slider"></span></label>
       </div>
+      <div class="setting-row">
+        <div><h4>Background Music</h4><p>Play the Grand Line Voyage pirate orchestral theme while you work</p></div>
+        <label class="switch"><input type="checkbox" id="music-toggle-checkbox" onchange="toggleBackgroundMusic()"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><h4>Music Volume</h4><p>Adjust the intensity of the pirate orchestra</p></div>
+        <input type="range" id="config-music-volume" min="0" max="1" step="0.01" value="0.35" style="width:120px; accent-color:var(--pink);" oninput="updateMusicVolume(this.value)">
+      </div>
     </div>
   </section>	
 
@@ -1854,6 +1994,31 @@ body.force-mobile .timer-page-grid { grid-template-columns: 1fr !important; widt
   </section>
 
 </main>
+
+<!-- BOTTOM MUSIC BAR -->
+<div class="music-bar" id="musicBar">
+  <div class="music-info">
+    <div class="music-album-art">⚔️</div>
+    <div class="music-track">
+      <span class="music-title">Grand Line Voyage</span>
+      <span class="music-artist">TaskAhead Orchestra</span>
+    </div>
+    <div class="music-visualizer" id="musicVisualizer">
+      <div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div>
+    </div>
+  </div>
+  <div class="music-controls">
+    <button class="music-btn" id="music-play-btn" title="Play/Pause">
+      <i class="fa-solid fa-play"></i>
+    </button>
+    <div class="music-volume-wrap">
+      <button class="music-btn" id="music-mute-btn" title="Mute/Unmute">
+        <i class="fa-solid fa-volume-high" id="music-mute-icon"></i>
+      </button>
+      <input type="range" class="music-volume-slider" id="music-volume-slider" min="0" max="1" step="0.01" value="0.35">
+    </div>
+  </div>
+</div>
 
 <!-- BOTTOM TAB BAR -->
 <div class="bottom-tabbar">
@@ -3610,6 +3775,439 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+
+
+// ============================================
+// PIRATE MUSIC ENGINE — Procedural Orchestral Theme
+// ============================================
+
+class PirateMusicEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.isPlaying = false;
+    this.isMuted = false;
+    this.volume = 0.35;
+    this.nextNoteTime = 0;
+    this.scheduleAheadTime = 0.1;
+    this.lookahead = 25;
+    this.current16th = 0;
+    this.tempo = 108; // BPM
+    this.secr16 = 60 / this.tempo / 4;
+    this.timerID = null;
+    this.activeNodes = [];
+
+    // D Major heroic pirate melody (MIDI note numbers)
+    this.melody = [
+      // Bar 1 — Brass call, soaring upward
+      62,64,66,69, 67,66,64,62,
+      // Bar 2 — Sweeping violins, optimistic
+      64,66,69,71, 69,67,66,64,
+      // Bar 3 — Sea-shanty accordion bounce
+      62,64,66,67, 66,64,62,59,
+      // Bar 4 — Triumphant resolution
+      61,64,66,69, 67,64,62,59,
+      // Bar 5 — Bold brass fanfare
+      62,66,69,74, 71,69,67,66,
+      // Bar 6 — Violin swell
+      64,67,71,74, 72,71,69,67,
+      // Bar 7 — Accordion tavern feel
+      62,64,66,67, 69,67,66,64,
+      // Bar 8 — Final heroic landing
+      62,66,69,71, 69,67,66,62,
+    ];
+
+    // Bass line (root + fifth movement)
+    this.bass = [
+      38,38,38,38, 38,38,38,38,
+      40,40,40,40, 40,40,40,40,
+      38,38,38,38, 38,38,38,38,
+      36,36,36,36, 36,36,36,36,
+      38,38,38,38, 38,38,38,38,
+      40,40,40,40, 40,40,40,40,
+      38,38,38,38, 38,38,38,38,
+      36,36,36,36, 36,36,36,36,
+    ];
+
+    // Percussion pattern (1=kick, 2=snare, 3=hi-hat, 0=rest)
+    this.drums = [
+      1,3,2,3, 1,3,2,3, 1,3,2,3, 1,3,2,3,
+      1,3,2,3, 1,3,2,3, 1,3,2,3, 1,3,2,3,
+    ];
+
+    // Chord accompaniment (D, G, D, A)
+    this.chords = [
+      [62,66,69], [62,66,69], [62,66,69], [62,66,69],
+      [64,67,71], [64,67,71], [64,67,71], [64,67,71],
+      [62,66,69], [62,66,69], [62,66,69], [62,66,69],
+      [61,64,67], [61,64,67], [61,64,67], [61,64,67],
+    ];
+  }
+
+  midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
+      this.masterGain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  // ── ENVELOPES ──
+  adsr(gain, t, a, d, s, r, peak=1) {
+    gain.setValueAtTime(0, t);
+    gain.linearRampToValueAtTime(peak, t + a);
+    gain.exponentialRampToValueAtTime(s, t + a + d);
+    // release handled per-note
+  }
+
+  // ── INSTRUMENTS ──
+  playBrass(freq, time, dur=0.25) {
+    const o1 = this.ctx.createOscillator();
+    const o2 = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+
+    o1.type = 'sawtooth';
+    o2.type = 'square';
+    o1.frequency.value = freq;
+    o2.frequency.value = freq * 1.005; // slight detune
+
+    f.type = 'lowpass';
+    f.frequency.value = 1800;
+    f.Q.value = 2;
+
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(0.10, time + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.06, time + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+    o1.connect(f); o2.connect(f);
+    f.connect(g); g.connect(this.masterGain);
+
+    o1.start(time); o2.start(time);
+    o1.stop(time + dur); o2.stop(time + dur);
+    this.activeNodes.push(o1, o2, g, f);
+  }
+
+  playViolin(freq, time, dur=0.3) {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    // gentle vibrato
+    const vib = this.ctx.createOscillator();
+    vib.frequency.value = 5.5;
+    const vibGain = this.ctx.createGain();
+    vibGain.gain.value = 3;
+    vib.connect(vibGain);
+    vibGain.connect(o.frequency);
+
+    f.type = 'lowpass';
+    f.frequency.value = 2200;
+    f.Q.value = 1.5;
+
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(0.08, time + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+    o.connect(f); f.connect(g); g.connect(this.masterGain);
+    o.start(time); vib.start(time);
+    o.stop(time + dur); vib.stop(time + dur);
+    this.activeNodes.push(o, vib, g, f, vibGain);
+  }
+
+  playAccordion(freqs, time, dur=0.4) {
+    freqs.forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'square';
+      o.frequency.value = f;
+      // Detune each voice slightly for richness
+      o.detune.value = (i - 1) * 8;
+
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 900;
+      filt.Q.value = 1.2;
+
+      g.gain.setValueAtTime(0, time);
+      g.gain.linearRampToValueAtTime(0.045, time + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      o.connect(filt); filt.connect(g); g.connect(this.masterGain);
+      o.start(time); o.stop(time + dur);
+      this.activeNodes.push(o, g, filt);
+    });
+  }
+
+  playBass(freq, time, dur=0.35) {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(0.14, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    o.connect(g); g.connect(this.masterGain);
+    o.start(time); o.stop(time + dur);
+    this.activeNodes.push(o, g);
+  }
+
+  playKick(time) {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.frequency.setValueAtTime(150, time);
+    o.frequency.exponentialRampToValueAtTime(40, time + 0.12);
+    g.gain.setValueAtTime(0.35, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+    o.connect(g); g.connect(this.masterGain);
+    o.start(time); o.stop(time + 0.18);
+    this.activeNodes.push(o, g);
+  }
+
+  playSnare(time) {
+    const noise = this.ctx.createBufferSource();
+    const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.2, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noise.buffer = buffer;
+
+    const g = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 900;
+
+    g.gain.setValueAtTime(0.22, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+
+    noise.connect(f); f.connect(g); g.connect(this.masterGain);
+    noise.start(time); noise.stop(time + 0.15);
+    this.activeNodes.push(noise, g, f);
+  }
+
+  playHiHat(time) {
+    const noise = this.ctx.createBufferSource();
+    const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.08, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noise.buffer = buffer;
+
+    const g = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 6000;
+
+    g.gain.setValueAtTime(0.06, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+
+    noise.connect(f); f.connect(g); g.connect(this.masterGain);
+    noise.start(time); noise.stop(time + 0.05);
+    this.activeNodes.push(noise, g, f);
+  }
+
+  // ── SCHEDULER ──
+  schedule() {
+    const barLen = 32; // 8 bars x 4 beats
+    while (this.nextNoteTime < this.ctx.currentTime + this.scheduleAheadTime) {
+      const beat = this.current16th;
+      const time = this.nextNoteTime;
+
+      // Melody (every 2nd 16th for heroic pacing)
+      if (beat % 2 === 0) {
+        const mIdx = (beat / 2) % this.melody.length;
+        const note = this.melody[mIdx];
+        if (note > 0) {
+          // Alternate between brass and violin feel
+          if (mIdx < 8 || mIdx >= 24) this.playBrass(this.midiToFreq(note), time, 0.28);
+          else this.playViolin(this.midiToFreq(note), time, 0.32);
+        }
+      }
+
+      // Bass (every 4th 16th = quarter notes)
+      if (beat % 4 === 0) {
+        const bIdx = (beat / 4) % this.bass.length;
+        const note = this.bass[bIdx];
+        if (note > 0) this.playBass(this.midiToFreq(note), time, 0.38);
+      }
+
+      // Chords (every 8th 16th = half notes, sustained)
+      if (beat % 8 === 0) {
+        const cIdx = (beat / 8) % this.chords.length;
+        this.playAccordion(this.chords[cIdx].map(n => this.midiToFreq(n)), time, 0.9);
+      }
+
+      // Drums
+      const dIdx = beat % this.drums.length;
+      const drum = this.drums[dIdx];
+      if (drum === 1) this.playKick(time);
+      else if (drum === 2) this.playSnare(time);
+      else if (drum === 3) this.playHiHat(time);
+
+      this.nextNoteTime += this.secr16;
+      this.current16th++;
+    }
+  }
+
+  schedulerLoop() {
+    if (!this.isPlaying) return;
+    this.schedule();
+    this.timerID = setTimeout(() => this.schedulerLoop(), this.lookahead);
+  }
+
+  play() {
+    if (this.isPlaying) return;
+    this.init();
+    this.isPlaying = true;
+    this.nextNoteTime = this.ctx.currentTime + 0.05;
+    this.current16th = 0;
+    this.schedulerLoop();
+  }
+
+  pause() {
+    this.isPlaying = false;
+    if (this.timerID) clearTimeout(this.timerID);
+    // Stop all scheduled sounds
+    this.activeNodes.forEach(n => {
+      try { n.stop && n.stop(0); } catch(e){}
+      try { n.disconnect && n.disconnect(); } catch(e){}
+    });
+    this.activeNodes = [];
+  }
+
+  setVolume(v) {
+    this.volume = parseFloat(v);
+    if (this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime, 0.1);
+    }
+    localStorage.setItem('music-volume', this.volume);
+  }
+
+  toggleMute() {
+    this.isMuted = !this.isMuted;
+    if (this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime, 0.15);
+    }
+    localStorage.setItem('music-muted', this.isMuted);
+    return this.isMuted;
+  }
+}
+
+// Global instance
+const pirateMusic = new PirateMusicEngine();
+
+// ── UI BINDINGS ──
+function toggleBackgroundMusic() {
+  const checkbox = document.getElementById('music-toggle-checkbox');
+  const playBtn = document.getElementById('music-play-btn');
+  const on = checkbox ? checkbox.checked : false;
+
+  if (on) {
+    pirateMusic.play();
+    if (playBtn) {
+      playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+      playBtn.classList.add('active-play');
+    }
+    document.getElementById('musicBar')?.classList.add('playing');
+    showToast('⚔️ Grand Line Voyage started!');
+  } else {
+    pirateMusic.pause();
+    if (playBtn) {
+      playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+      playBtn.classList.remove('active-play');
+    }
+    document.getElementById('musicBar')?.classList.remove('playing');
+    showToast('⏸️ Music paused');
+  }
+  localStorage.setItem('music-enabled', on);
+}
+
+function updateMusicVolume(val) {
+  pirateMusic.setVolume(val);
+  const slider = document.getElementById('music-volume-slider');
+  if (slider) slider.value = val;
+  const configSlider = document.getElementById('config-music-volume');
+  if (configSlider) configSlider.value = val;
+  updateMuteIcon();
+}
+
+function updateMuteIcon() {
+  const icon = document.getElementById('music-mute-icon');
+  if (!icon) return;
+  if (pirateMusic.isMuted || pirateMusic.volume === 0) {
+    icon.className = 'fa-solid fa-volume-xmark';
+  } else if (pirateMusic.volume < 0.35) {
+    icon.className = 'fa-solid fa-volume-low';
+  } else {
+    icon.className = 'fa-solid fa-volume-high';
+  }
+}
+
+function toggleMusicMute() {
+  const muted = pirateMusic.toggleMute();
+  updateMuteIcon();
+  showToast(muted ? '🔇 Music muted' : '🔊 Music unmuted');
+}
+
+// ── EVENT LISTENERS ──
+document.addEventListener('DOMContentLoaded', () => {
+  // Restore preferences
+  const savedEnabled = localStorage.getItem('music-enabled') === 'true';
+  const savedVolume = parseFloat(localStorage.getItem('music-volume'));
+  const savedMuted = localStorage.getItem('music-muted') === 'true';
+
+  if (!isNaN(savedVolume)) pirateMusic.volume = savedVolume;
+  if (savedMuted) pirateMusic.isMuted = true;
+
+  // Sync UI
+  const playBtn = document.getElementById('music-play-btn');
+  const muteBtn = document.getElementById('music-mute-btn');
+  const volSlider = document.getElementById('music-volume-slider');
+  const configToggle = document.getElementById('music-toggle-checkbox');
+  const configVol = document.getElementById('config-music-volume');
+
+  if (volSlider) volSlider.value = pirateMusic.volume;
+  if (configVol) configVol.value = pirateMusic.volume;
+  if (configToggle) configToggle.checked = savedEnabled;
+  updateMuteIcon();
+
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      const checkbox = document.getElementById('music-toggle-checkbox');
+      if (checkbox) {
+        checkbox.checked = !checkbox.checked;
+        toggleBackgroundMusic();
+      }
+    });
+  }
+
+  if (muteBtn) {
+    muteBtn.addEventListener('click', toggleMusicMute);
+  }
+
+  if (volSlider) {
+    volSlider.addEventListener('input', (e) => updateMusicVolume(e.target.value));
+  }
+
+  // Auto-start if previously enabled (browser may block until interaction)
+  if (savedEnabled) {
+    // Try to start, but browser autoplay policy may require user gesture first
+    const tryStart = () => {
+      if (!pirateMusic.isPlaying) {
+        toggleBackgroundMusic();
+      }
+      document.removeEventListener('click', tryStart);
+      document.removeEventListener('keydown', tryStart);
+    };
+    document.addEventListener('click', tryStart, { once: true });
+    document.addEventListener('keydown', tryStart, { once: true });
+  }
+});
 
 // ============================================
 // END OF AUTHENTICATION SYSTEM
