@@ -3,7 +3,7 @@
 // ============================================
 
 const DB_NAME = 'TaskAheadDB';
-const DB_VERSION = 2;
+const DB_VERSION = 3; // Bumped for schedules & subjects
 
 const db = {
   instance: null,
@@ -38,6 +38,14 @@ const db = {
 
         if (!database.objectStoreNames.contains('profiles')) {
           database.createObjectStore('profiles', { keyPath: 'userId' });
+        }
+
+        // NEW stores for schedule & subjects
+        if (!database.objectStoreNames.contains('schedules')) {
+          database.createObjectStore('schedules', { keyPath: 'userId' });
+        }
+        if (!database.objectStoreNames.contains('subjects')) {
+          database.createObjectStore('subjects', { keyPath: 'userId' });
         }
       };
     });
