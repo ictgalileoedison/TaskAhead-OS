@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 <base target="_blank">
+<base target="_blank">
 </head>
 <body>
     <style>
@@ -1877,8 +1878,6 @@ async function initApp() {
     await db.init();
     console.log('✅ Database ready!');
     await loadAllData();
-    await loadSchedule();
-    await loadSubjects();
     refreshAllUI();
     showToast('⚓ Data loaded from database!');
   } catch (error) {
@@ -1894,6 +1893,11 @@ async function loadAllData() {
     window.xp = gameData.xp;
     const profile = await ProfileRepository.get(currentUserId);
     window.profile = profile;
+
+    // Load schedule & subjects for the current user (fixes per-account persistence)
+    await loadSchedule();
+    await loadSubjects();
+
     console.log('✅ All data loaded');
   } catch (error) {
     console.error('❌ Error loading data:', error);
